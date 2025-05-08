@@ -1,0 +1,34 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Environment variables
+.env
+
+# Audio files (optional - uncomment if you don't want to push audio samples to GitHub)
+# audio_samples/
+
+# Transcription output directories
+**/transcript_*/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Python distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+.vscode/
