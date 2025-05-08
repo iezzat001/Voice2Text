@@ -11,11 +11,18 @@ ENV/
 # Environment variables
 .env
 
-# Audio files (optional - uncomment if you don't want to push audio samples to GitHub)
-# audio_samples/
-
-# Transcription output directories
+# Audio files and transcripts
+audio_samples/Smartly*.m4a
+audio_samples/Smartly*_parts/
+Smartly*.txt
+Smarlty*.txt
 **/transcript_*/
+audio_samples/*.text
+audio_samples/*.txt
+
+# Keep only sample files for demonstration
+!audio_samples/sample_one_minute.m4a
+!audio_samples/sample_transcript.txt
 
 # OS-specific files
 .DS_Store
