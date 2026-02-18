@@ -1,0 +1,14 @@
+{
+  "name": "voice2textcode-netlify",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^7.0.0",
+    "busboy": "^1.6.0",
+    "ffmpeg-static": "^5.2.0",
+    "openai": "^4.0.0"
+  }
+}

@@ -1,0 +1,620 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voice2TextCode</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root{
+        --bg: #f3ede2;
+        --bg2: #efe6d8;
+        --text: #1a1a1a;
+        --muted: rgba(26,26,26,.70);
+        --card: rgba(255,255,255,.72);
+        --card2: rgba(255,255,255,.86);
+        --border: rgba(26,26,26,.12);
+        --shadow: 0 18px 50px rgba(0,0,0,.10);
+        --shadow2: 0 10px 24px rgba(0,0,0,.08);
+        --green: #3b8f63;
+        --purple: #6d55d8;
+        --black: #111;
+        --radius: 18px;
+        --radius2: 14px;
+      }
+
+      *{ box-sizing:border-box; }
+
+      html,body{ height:100%; }
+      body{
+        margin:0;
+        color:var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        background:
+          radial-gradient(900px 500px at 15% 20%, rgba(109,85,216,.16), transparent 60%),
+          radial-gradient(900px 500px at 85% 10%, rgba(59,143,99,.18), transparent 55%),
+          radial-gradient(900px 500px at 70% 90%, rgba(59,143,99,.10), transparent 60%),
+          linear-gradient(180deg, var(--bg), var(--bg2));
+      }
+
+      .noise{
+        position:fixed;
+        inset:0;
+        pointer-events:none;
+        opacity:.06;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+        mix-blend-mode:multiply;
+      }
+
+      .container{ max-width:1080px; margin:0 auto; padding:28px 18px 60px; }
+
+      .nav{
+        display:flex; align-items:center; justify-content:space-between;
+        padding:10px 12px;
+        border:1px solid var(--border);
+        background:rgba(255,255,255,.55);
+        backdrop-filter: blur(10px);
+        border-radius:999px;
+        box-shadow: var(--shadow2);
+      }
+      .brand{ display:flex; gap:10px; align-items:center; }
+      .logo{
+        width:34px; height:34px; border-radius:12px;
+        background:
+          radial-gradient(14px 14px at 30% 30%, rgba(109,85,216,.95), transparent 60%),
+          radial-gradient(16px 16px at 70% 70%, rgba(59,143,99,.95), transparent 60%),
+          linear-gradient(135deg, rgba(0,0,0,.12), rgba(0,0,0,0));
+        border:1px solid rgba(0,0,0,.12);
+      }
+      .brand h1{ font-size:14px; margin:0; letter-spacing:.2px; }
+      .brand p{ margin:0; font-size:12px; color:var(--muted); }
+
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:10px;
+        border:1px solid rgba(0,0,0,.16);
+        background: rgba(255,255,255,.75);
+        color: var(--text);
+        padding:10px 14px;
+        border-radius:999px;
+        text-decoration:none;
+        font-weight:800;
+        box-shadow: 0 8px 22px rgba(0,0,0,.08);
+        transition: transform .08s ease, box-shadow .12s ease;
+        cursor:pointer;
+      }
+      .btn:hover{ transform: translateY(-1px); box-shadow: 0 12px 30px rgba(0,0,0,.11); }
+      .btn:active{ transform: translateY(0px); }
+      .btn-primary{ background: var(--black); color: #fff; border-color: rgba(0,0,0,.25); }
+      .btn-green{ background: linear-gradient(180deg, rgba(59,143,99,1), rgba(41,118,79,1)); color:#fff; border-color: rgba(0,0,0,.10); }
+      .btn-xl{ padding:14px 18px; font-size:15px; border-radius:999px; }
+      .btn-wide{ width:100%; }
+      .btn-soft{ background: rgba(255,255,255,.55); }
+
+      .hero{ display:grid; grid-template-columns: 1.2fr .8fr; gap:18px; margin-top:18px; }
+      .hero-left{
+        padding:26px;
+        border-radius: var(--radius);
+        border:1px solid var(--border);
+        background: rgba(255,255,255,.52);
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow);
+      }
+      .kicker{ display:inline-flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+      .dot{ width:8px; height:8px; border-radius:99px; background: linear-gradient(180deg, var(--purple), rgba(109,85,216,.55)); }
+
+      .hero-title{ font-size:46px; line-height:1.03; margin:12px 0 10px; letter-spacing:-.8px; }
+      .hero-title .accent{ display:inline-block; padding:0 10px; border-radius:12px; background: rgba(109,85,216,.14); border:1px solid rgba(109,85,216,.22); }
+      .hero-sub{ margin:0; color:var(--muted); font-size:16px; line-height:1.6; max-width:60ch; }
+
+      .cta-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+      .mini-line{ margin-top:14px; color:var(--muted); font-size:13px; }
+
+      .hero-right{
+        border-radius: var(--radius);
+        border:1px solid var(--border);
+        background: var(--card2);
+        box-shadow: var(--shadow);
+        padding:18px;
+      }
+
+      .badge{
+        display:inline-flex; align-items:center; gap:8px;
+        padding:6px 10px;
+        border-radius:999px;
+        border:1px solid var(--border);
+        background: rgba(255,255,255,.65);
+        color: var(--muted);
+        font-size:12px;
+      }
+      .pill{ font-weight:900; color: var(--text); }
+      .pill.ok{ color: var(--green); }
+      .pill.warn{ color: #b56b00; }
+      .pill.bad{ color: #b00020; }
+
+      .form{ display:grid; gap:12px; margin-top:10px; }
+
+      label{ font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+      input[type="password"], input[type="file"], input[type="text"]{
+        width:100%;
+        padding:12px 12px;
+        border-radius: 12px;
+        border:1px solid rgba(0,0,0,.16);
+        background: rgba(255,255,255,.85);
+        outline:none;
+        font-size:14px;
+      }
+
+      .drop{
+        border:1px dashed rgba(0,0,0,.22);
+        border-radius: 16px;
+        padding:16px;
+        background: rgba(255,255,255,.65);
+      }
+      .drop strong{ display:block; margin-bottom:4px; font-size:15px; }
+      .drop small{ color:var(--muted); }
+      .drop.drag{ border-color: rgba(109,85,216,.55); background: rgba(109,85,216,.08); }
+
+      .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12px; }
+      .help{ color:var(--muted); font-size:12px; line-height:1.5; }
+
+      .details{ margin-top:4px; }
+      .details summary{
+        cursor:pointer;
+        user-select:none;
+        list-style:none;
+        font-weight:800;
+        color: rgba(0,0,0,.72);
+        padding:10px 12px;
+        border-radius: 14px;
+        border:1px solid rgba(0,0,0,.12);
+        background: rgba(255,255,255,.70);
+      }
+      .details summary::-webkit-details-marker{ display:none; }
+      .details .inner{ margin-top:10px; }
+
+      .progress{
+        margin-top:12px;
+        height:12px;
+        border-radius: 999px;
+        border:1px solid rgba(0,0,0,.14);
+        background: rgba(255,255,255,.65);
+        overflow:hidden;
+      }
+      .bar{ height:100%; width:0; background: linear-gradient(90deg, rgba(109,85,216,1), rgba(59,143,99,1)); }
+
+      .job{
+        margin-top:18px;
+        border-radius: var(--radius);
+        border:1px solid var(--border);
+        background: rgba(255,255,255,.60);
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow);
+        padding:18px;
+        display:none;
+      }
+      .job-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .job h2{ margin:0; font-size:20px; }
+      .meta{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+      .pre{ white-space: pre-wrap; word-break: break-word; margin:0; padding:12px; border-radius: 14px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.80); color: rgba(0,0,0,.78); }
+
+      .section{
+        margin-top:18px;
+        padding:22px;
+        border-radius: var(--radius);
+        border:1px solid var(--border);
+        background: rgba(255,255,255,.52);
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow2);
+        overflow:hidden;
+      }
+      .section-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .section-title{ margin:0; font-size:18px; letter-spacing:-.2px; }
+      .section-mini{ margin:0; color:var(--muted); font-size:12px; }
+
+      .flow{ margin-top:14px; display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; align-items:stretch; }
+      .flow-step{ position:relative; padding:12px 12px 14px; border-radius:16px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.72); box-shadow: var(--shadow2); min-height:86px; transition: transform .25s ease, background .25s ease, border-color .25s ease; }
+      .flow-step .top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .flow-step .label{ font-weight:900; letter-spacing:.1px; }
+      .flow-step .tiny{ font-size:12px; color:var(--muted); margin-top:6px; }
+      .flow-step .icon{ width:34px; height:34px; border-radius:12px; border:1px solid rgba(0,0,0,.12); background: rgba(109,85,216,.12); position:relative; overflow:hidden; }
+      .flow-step .icon::after{ content:""; position:absolute; inset:-20%; background: radial-gradient(circle at 30% 30%, rgba(109,85,216,.55), transparent 55%), radial-gradient(circle at 70% 70%, rgba(59,143,99,.55), transparent 55%); transform: rotate(12deg); }
+      .flow-step.active{ transform: translateY(-2px); background: rgba(255,255,255,.88); border-color: rgba(109,85,216,.30); }
+      .flow-step.active .icon{ background: rgba(59,143,99,.14); border-color: rgba(59,143,99,.22); }
+      .flow-track{ margin-top:12px; height:10px; border-radius:999px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.60); position:relative; overflow:hidden; }
+      .flow-track::before{ content:""; position:absolute; inset:0; background: linear-gradient(90deg, rgba(109,85,216,.0), rgba(109,85,216,.35), rgba(59,143,99,.35), rgba(59,143,99,.0)); transform: translateX(-60%); animation: sweep 2.8s ease-in-out infinite; }
+      @keyframes sweep{ 0%{ transform:translateX(-60%);} 50%{ transform:translateX(0%);} 100%{ transform:translateX(60%);} }
+
+      .split{ display:grid; grid-template-columns: 1.05fr .95fr; gap:12px; align-items:stretch; margin-top:14px; }
+      .card{ border:1px solid var(--border); border-radius: var(--radius2); background: var(--card); backdrop-filter: blur(10px); padding:14px; box-shadow: var(--shadow2); }
+      .viz{ border-radius: 18px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.70); padding:14px; position:relative; overflow:hidden; min-height:210px; }
+      .viz::before{ content:""; position:absolute; inset:-40%; background: radial-gradient(closest-side at 20% 30%, rgba(109,85,216,.18), transparent 60%), radial-gradient(closest-side at 80% 70%, rgba(59,143,99,.16), transparent 62%); transform: rotate(9deg); }
+      .viz-inner{ position:relative; height:100%; display:grid; grid-template-columns: 1fr 60px 1fr; gap:12px; align-items:center; }
+      .stack{ position:relative; height:150px; }
+      .sheet{ position:absolute; left:10px; right:22px; height:46px; border-radius:14px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.86); box-shadow: var(--shadow2); display:flex; align-items:center; padding:10px 12px; font-size:12px; color: rgba(0,0,0,.72); }
+      .sheet:nth-child(1){ top:10px; transform: rotate(-2deg); animation: float1 4.2s ease-in-out infinite; }
+      .sheet:nth-child(2){ top:44px; transform: rotate(1deg); animation: float2 4.2s ease-in-out infinite; }
+      .sheet:nth-child(3){ top:78px; transform: rotate(-1deg); animation: float3 4.2s ease-in-out infinite; }
+      @keyframes float1{ 0%,100%{ transform:translateY(0) rotate(-2deg);} 50%{ transform:translateY(-6px) rotate(-1deg);} }
+      @keyframes float2{ 0%,100%{ transform:translateY(0) rotate(1deg);} 50%{ transform:translateY(-5px) rotate(2deg);} }
+      @keyframes float3{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-4px) rotate(0deg);} }
+      .arrow{ width:60px; height:60px; border-radius:18px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.78); display:flex; align-items:center; justify-content:center; box-shadow: var(--shadow2); position:relative; }
+      .arrow::before{ content:""; width:18px; height:18px; border-right:3px solid rgba(0,0,0,.55); border-bottom:3px solid rgba(0,0,0,.55); transform: rotate(-45deg); }
+      .arrow::after{ content:""; position:absolute; inset:8px; border-radius:14px; border:1px dashed rgba(109,85,216,.32); animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{ opacity:.35; transform:scale(.98);} 50%{ opacity:.85; transform:scale(1.03);} }
+      .kb{ position:relative; height:150px; border-radius:18px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.86); box-shadow: var(--shadow2); padding:14px; overflow:hidden; display:flex; flex-direction:column; }
+      .kb::before{ content:""; position:absolute; inset:0; background: linear-gradient(90deg, transparent, rgba(109,85,216,.18), transparent); transform: translateX(-70%); animation: scan 2.8s ease-in-out infinite; }
+      @keyframes scan{ 0%{ transform:translateX(-70%);} 60%{ transform:translateX(60%);} 100%{ transform:translateX(70%);} }
+      .kb h4{ margin:0 0 10px; font-size:13px; position:relative; }
+      .kb .line{ height:10px; border-radius:999px; background: rgba(0,0,0,.08); margin:8px 0; position:relative; }
+      .chat{ margin-top:auto; display:grid; gap:8px; position:relative; }
+      .bubble{ max-width: 92%; padding:10px 12px; border-radius: 14px; border:1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.82); box-shadow: var(--shadow2); font-size: 12px; color: rgba(0,0,0,.72); }
+      .bubble.me{ margin-left:auto; border-color: rgba(109,85,216,.25); background: rgba(109,85,216,.08); }
+      .typing{ display:inline-flex; gap:4px; }
+      .typing span{ width:6px; height:6px; border-radius:99px; background: rgba(0,0,0,.45); opacity:.35; animation: dot 1.2s infinite; }
+      .typing span:nth-child(2){ animation-delay:.15s; }
+      .typing span:nth-child(3){ animation-delay:.30s; }
+      @keyframes dot{ 0%,100%{ transform: translateY(0); opacity:.35;} 50%{ transform: translateY(-2px); opacity:.85;} }
+
+      @media (max-width: 900px){
+        .hero{ grid-template-columns: 1fr; }
+        .hero-title{ font-size: 38px; }
+        .flow{ grid-template-columns: 1fr; }
+        .split{ grid-template-columns: 1fr; }
+        .viz-inner{ grid-template-columns: 1fr; }
+        .arrow{ display:none; }
+      }
+      @media (max-width: 520px){
+        .hero-title{ font-size: 34px; }
+      }
+
+      @media (prefers-reduced-motion: reduce){
+        *{ animation:none !important; transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="noise"></div>
+    <div class="container">
+      <div class="nav">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Voice2TextCode</h1>
+            <p>Record → transcribe → knowledge base</p>
+          </div>
+        </div>
+        <div>
+          <a class="btn" href="#upload">New</a>
+        </div>
+      </div>
+
+      <section class="hero" id="upload">
+        <div class="hero-left">
+          <div class="kicker"><span class="dot"></span> Public demo • Simple • Fast</div>
+          <h2 class="hero-title">Drop a meeting. Get <span class="accent">answers</span>.</h2>
+          <p class="hero-sub">1) Choose a recording  2) Press Start.</p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary btn-xl" href="#" data-choose-file>Choose a file</a>
+            <a class="btn btn-soft btn-xl" href="#how">See what happens</a>
+          </div>
+          <div class="mini-line">Transcript • Notes • Knowledge base • (Chat soon)</div>
+        </div>
+
+        <aside class="hero-right">
+          <div class="badge"><span class="pill ok">Ready</span> Enter access code</div>
+
+          <form class="form" data-upload>
+            <div>
+              <label>Access code</label>
+              <input type="password" name="access_code" required placeholder="Required" autocomplete="off" />
+              <div class="help" style="margin-top:6px">Uploads are limited (Netlify Functions).</div>
+            </div>
+
+            <div class="drop" data-drop>
+              <strong>Drop your meeting here</strong>
+              <small>video or audio • small files only</small>
+              <div style="margin-top:10px"><span class="mono" data-file-name>No file selected</span></div>
+            </div>
+
+            <div>
+              <input id="file" type="file" name="file" required style="position:absolute; left:-9999px; width:1px; height:1px" />
+              <label class="btn btn-primary btn-xl btn-wide" for="file" data-choose-file>Choose a file</label>
+            </div>
+
+            <button class="btn btn-green btn-xl btn-wide" type="submit">Start</button>
+
+            <details class="details">
+              <summary>Advanced</summary>
+              <div class="inner">
+                <div>
+                  <label>Language (optional)</label>
+                  <input type="text" name="language" value="" placeholder="auto (e.g. ar, en)" />
+                </div>
+              </div>
+            </details>
+          </form>
+        </aside>
+      </section>
+
+      <section class="job" data-job>
+        <div class="job-top">
+          <div>
+            <h2>Processing</h2>
+            <div class="meta">
+              <span class="badge">Status: <span class="pill warn" data-status>queued</span></span>
+              <span class="badge">Step: <span class="mono" data-step>queued</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress" aria-label="Progress"><div class="bar" data-bar></div></div>
+        <div class="help" style="margin-top:8px">Progress: <b data-pct>0%</b></div>
+
+        <div style="display:grid; gap:12px; margin-top:14px">
+          <div class="card">
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <a class="btn btn-primary" href="#" data-dl-transcript style="display:none">Download transcript</a>
+              <a class="btn" href="#" data-dl-kb style="display:none">Download knowledge base</a>
+            </div>
+          </div>
+          <div class="card" style="display:grid; gap:10px">
+            <div class="help">Transcript preview</div>
+            <pre class="pre" data-transcript>—</pre>
+            <div class="help">Knowledge base preview</div>
+            <pre class="pre" data-kb>—</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-label="How it works">
+        <div class="section-head">
+          <h3 class="section-title">What happens</h3>
+          <p class="section-mini">One clean flow.</p>
+        </div>
+        <div class="flow">
+          <div class="flow-step" data-flow-step>
+            <div class="top"><span class="label">Record</span><span class="icon" aria-hidden="true"></span></div>
+            <div class="tiny">or upload</div>
+          </div>
+          <div class="flow-step" data-flow-step>
+            <div class="top"><span class="label">Extract</span><span class="icon" aria-hidden="true"></span></div>
+            <div class="tiny">audio</div>
+          </div>
+          <div class="flow-step" data-flow-step>
+            <div class="top"><span class="label">Transcribe</span><span class="icon" aria-hidden="true"></span></div>
+            <div class="tiny">text</div>
+          </div>
+          <div class="flow-step" data-flow-step>
+            <div class="top"><span class="label">Build</span><span class="icon" aria-hidden="true"></span></div>
+            <div class="tiny">knowledge</div>
+          </div>
+          <div class="flow-step" data-flow-step>
+            <div class="top"><span class="label">Chat</span><span class="icon" aria-hidden="true"></span></div>
+            <div class="tiny">answers</div>
+          </div>
+        </div>
+        <div class="flow-track" aria-hidden="true"></div>
+      </section>
+
+      <section class="section" aria-label="Conversation-first knowledge base">
+        <div class="section-head">
+          <h3 class="section-title">Conversation-first knowledge base</h3>
+          <p class="section-mini">Many meetings → one place to ask.</p>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <span class="badge"><span class="pill">Meeting 1</span> + 2 + …</span>
+              <span class="badge"><span class="pill">One KB</span> per group</span>
+              <span class="badge"><span class="pill ok">Chat</span> for answers</span>
+            </div>
+            <div class="help" style="margin-top:12px">Less scrolling. More decisions.</div>
+          </div>
+
+          <div class="viz" aria-hidden="true">
+            <div class="viz-inner">
+              <div class="stack">
+                <div class="sheet"><b>Recording</b>&nbsp;•&nbsp;meeting</div>
+                <div class="sheet"><b>Recording</b>&nbsp;•&nbsp;meeting</div>
+                <div class="sheet"><b>Recording</b>&nbsp;•&nbsp;meeting</div>
+              </div>
+              <div class="arrow" aria-hidden="true"></div>
+              <div class="kb">
+                <h4>Knowledge base</h4>
+                <div class="line" style="width: 86%"></div>
+                <div class="line" style="width: 72%"></div>
+                <div class="line" style="width: 92%"></div>
+                <div class="chat">
+                  <div class="bubble me">What did we decide?</div>
+                  <div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (() => {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const form = document.querySelector('form[data-upload]');
+        const drop = document.querySelector('[data-drop]');
+        const fileInput = document.querySelector('input[type=file][name=file]');
+        const fileName = document.querySelector('[data-file-name]');
+        const chooseBtns = Array.from(document.querySelectorAll('[data-choose-file]'));
+
+        const jobEl = document.querySelector('[data-job]');
+        const statusEl = document.querySelector('[data-status]');
+        const stepEl = document.querySelector('[data-step]');
+        const barEl = document.querySelector('[data-bar]');
+        const pctEl = document.querySelector('[data-pct]');
+        const transcriptEl = document.querySelector('[data-transcript]');
+        const kbEl = document.querySelector('[data-kb]');
+        const dlT = document.querySelector('[data-dl-transcript]');
+        const dlK = document.querySelector('[data-dl-kb]');
+
+        if (!form || !drop || !fileInput) return;
+
+        const setDrag = (on) => drop.classList.toggle('drag', on);
+        ['dragenter','dragover'].forEach(evt => drop.addEventListener(evt, (e) => {
+          e.preventDefault(); e.stopPropagation();
+          setDrag(true);
+        }));
+        ['dragleave','drop'].forEach(evt => drop.addEventListener(evt, (e) => {
+          e.preventDefault(); e.stopPropagation();
+          setDrag(false);
+        }));
+        drop.addEventListener('drop', (e) => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!f) return;
+          fileInput.files = e.dataTransfer.files;
+          if (fileName) fileName.textContent = f.name;
+        });
+        fileInput.addEventListener('change', () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (fileName) fileName.textContent = f ? f.name : 'No file selected';
+        });
+
+        chooseBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          fileInput.click();
+        }));
+
+        if (!reduced) {
+          const steps = Array.from(document.querySelectorAll('[data-flow-step]'));
+          if (steps.length) {
+            let i = 0;
+            const tick = () => {
+              steps.forEach((el, idx) => el.classList.toggle('active', idx === i));
+              i = (i + 1) % steps.length;
+            };
+            tick();
+            window.setInterval(tick, 1400);
+          }
+        }
+
+        const api = '/.netlify/functions';
+        let pollTimer = null;
+
+        function setJobState({ status, step, progress }) {
+          if (!jobEl) return;
+          jobEl.style.display = 'block';
+          if (statusEl) {
+            statusEl.textContent = status || 'queued';
+            statusEl.className = 'pill ' + (status === 'succeeded' ? 'ok' : (status === 'failed' ? 'bad' : 'warn'));
+          }
+          if (stepEl) stepEl.textContent = step || '';
+          const pct = Math.max(0, Math.min(100, Math.round((progress || 0) * 100)));
+          if (barEl) barEl.style.width = pct + '%';
+          if (pctEl) pctEl.textContent = pct + '%';
+        }
+
+        function downloadText(filename, text, mime) {
+          const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        async function fetchJson(url, { method, headers, body } = {}) {
+          const resp = await fetch(url, { method: method || 'GET', headers, body });
+          const txt = await resp.text();
+          let data = null;
+          try { data = txt ? JSON.parse(txt) : null; } catch { data = null; }
+          if (!resp.ok) {
+            const msg = (data && data.error) ? data.error : (txt || resp.statusText);
+            throw new Error(msg);
+          }
+          return data;
+        }
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) {
+            alert('Choose a file first');
+            return;
+          }
+
+          const fd = new FormData(form);
+          const code = String(fd.get('access_code') || '').trim();
+          if (!code) {
+            alert('Enter access code');
+            return;
+          }
+          sessionStorage.setItem('v2t_access_code', code);
+          fd.delete('access_code');
+
+          dlT.style.display = 'none';
+          dlK.style.display = 'none';
+          transcriptEl.textContent = '—';
+          kbEl.textContent = '—';
+          setJobState({ status: 'queued', step: 'upload', progress: 0.02 });
+
+          let jobId = '';
+          try {
+            const up = await fetchJson(api + '/upload', {
+              method: 'POST',
+              headers: { 'x-access-code': code },
+              body: fd
+            });
+            jobId = up.jobId;
+          } catch (err) {
+            setJobState({ status: 'failed', step: 'upload', progress: 1 });
+            alert(String(err.message || err));
+            return;
+          }
+
+          if (pollTimer) clearInterval(pollTimer);
+
+          const poll = async () => {
+            try {
+              const st = await fetchJson(api + '/status?jobId=' + encodeURIComponent(jobId), {
+                headers: { 'x-access-code': code }
+              });
+              setJobState(st);
+              if (st.status === 'failed') {
+                if (st.error) alert(st.error);
+                clearInterval(pollTimer);
+                pollTimer = null;
+                return;
+              }
+              if (st.status === 'succeeded') {
+                clearInterval(pollTimer);
+                pollTimer = null;
+                const res = await fetchJson(api + '/result?jobId=' + encodeURIComponent(jobId), {
+                  headers: { 'x-access-code': code }
+                });
+                transcriptEl.textContent = (res.transcript || '').slice(0, 2200) || '—';
+                kbEl.textContent = (res.knowledge_base || '').slice(0, 2200) || '—';
+                dlT.style.display = 'inline-flex';
+                dlK.style.display = 'inline-flex';
+                dlT.onclick = (ev) => { ev.preventDefault(); downloadText('transcript.txt', res.transcript || '', 'text/plain'); };
+                dlK.onclick = (ev) => { ev.preventDefault(); downloadText('knowledge_base.md', res.knowledge_base || '', 'text/markdown'); };
+              }
+            } catch {
+              // keep polling
+            }
+          };
+
+          pollTimer = setInterval(poll, 1600);
+          poll();
+
+          try {
+            jobEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          } catch {}
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -11,6 +11,15 @@ ENV/
 # Environment variables
 .env
 
+# Local data/output
+data/
+transcript*.txt
+knowledge_base*.md
+
+# Private media (root)
+*.m4a
+*.mp4
+
 # Audio files and transcripts
 audio_samples/Smartly*.m4a
 audio_samples/Smartly*_parts/
@@ -39,3 +48,10 @@ build/
 # IDE files
 .idea/
 .vscode/
+
+# Kiro
+.kiro/
+
+# Node / Netlify
+node_modules/
+.netlify/
